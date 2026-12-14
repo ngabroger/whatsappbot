@@ -9,6 +9,7 @@ const upload = require('../config/multer');
 const messageController = require('../controllers/messageController');
 const groupController = require('../controllers/groupController');
 const mediaController = require('../controllers/mediaController');
+const sessionController = require('../controllers/sessionController');
 
 // Home
 router.get('/', (req, res) => {
@@ -65,6 +66,13 @@ router.get(API_ROUTES.GETGROUPINFO, authenticateAPI, groupController.getGroupInf
 // Media Routes
 router.post(API_ROUTES.SEND_DOCUMENT, authenticateAPI, upload.single('file'), mediaController.sendDocument);
 router.post(API_ROUTES.SEND_MEDIA, authenticateAPI, upload.single('media'), mediaController.sendMedia);
+
+// Session Routes
+router.get(API_ROUTES.SESSION_STATUS, authenticateAPI, sessionController.getStatus);
+router.get(API_ROUTES.SESSION_QR, authenticateAPI, sessionController.getQr);
+router.get(API_ROUTES.SESSION_LOGS, authenticateAPI, sessionController.getLogs);
+router.post(API_ROUTES.SESSION_LOGOUT, authenticateAPI, sessionController.logout);
+router.post(API_ROUTES.SESSION_RESTART, authenticateAPI, sessionController.restart);
 
 // Personal Message Route
 router.post(API_ROUTES.SEND_PERSONAL_MESSAGE, authenticateAPI, messageController.sendPersonalMessage);

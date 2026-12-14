@@ -16,6 +16,9 @@ services:
       - ./api.js:/app/api.js
       - ./client.js:/app/client.js
       - ./controllers:/app/controllers
+      - ./services:/app/services
+      # Persist log event session
+      - ./logs:/app/logs
       - ./routes:/app/routes
       - ./middleware:/app/middleware
       - ./config:/app/config

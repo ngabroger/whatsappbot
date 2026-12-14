@@ -14,8 +14,15 @@ const API_ROUTES = {
 
     // Group Routes
     GETALLGROUP: '/api/group',
-    GETGROUPINFO: '/api/group/info',
+    GETGROUPINFO: '/api/group/info/:groupId',
     
+    // Session (verifikasi ulang akun)
+    SESSION_STATUS: '/api/session/status',
+    SESSION_QR: '/api/session/qr',
+    SESSION_LOGS: '/api/session/logs',
+    SESSION_LOGOUT: '/api/session/logout',
+    SESSION_RESTART: '/api/session/restart',
+
     // Status
     STATUS: '/api/status',
     HEALTH: '/api/health'
