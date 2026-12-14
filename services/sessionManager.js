@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const QRCode = require('qrcode');
-const { client } = require('../client');
+const { client, clearChromiumLocks } = require('../client');
 
 // ---- Log event session ----
 // Disimpan di memori (ring buffer) dan di file JSONL supaya tetap ada setelah restart.
@@ -128,6 +128,7 @@ const reinitialize = async () => {
     state.qr = null;
     setStatus('INITIALIZING', 'reinitialize');
     addLog('info', 'reinitialize', 'Client dimulai ulang');
+    clearChromiumLocks();
     // Tidak di-await: initialize baru selesai setelah QR di-scan / sesi pulih.
     client.initialize().catch((err) => {
         state.lastError = err.message;
