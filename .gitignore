@@ -1,5 +1,7 @@
 .env
 node_modules/
 .wwebjs_auth/
-.wwebjs_cache/logs/
+.wwebjs_cache/
+logs/
+
 .wwebjs_cache/
