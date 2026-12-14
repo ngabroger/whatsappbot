@@ -122,20 +122,44 @@ const getQr = async () => {
     };
 };
 
+// Jalankan client dengan percobaan ulang otomatis. Kegagalan sesaat (mis. "Execution context was destroyed"
+// karena WhatsApp Web me-reload halaman saat sesi dipulihkan) biasanya hilang di percobaan berikutnya.
+const MAX_START_ATTEMPTS = 4;
+let startToken = 0;
+
+const startClient = (attempt = 1, token = ++startToken) => {
+    clearChromiumLocks();
+    if (attempt > 1) addLog('info', 'initialize_retry', `Percobaan ${attempt}/${MAX_START_ATTEMPTS}`);
+
+    // Tidak di-await: initialize baru selesai setelah QR di-scan / sesi pulih.
+    client.initialize().catch(async (err) => {
+        if (token !== startToken) return; // sudah digantikan restart/logout yang lebih baru
+        state.lastError = err.message;
+        addLog('error', 'initialize_error', `Gagal initialize (${attempt}/${MAX_START_ATTEMPTS}): ${err.message}`);
+        console.error('Failed to initialize WhatsApp client:', err);
+
+        if (attempt >= MAX_START_ATTEMPTS) {
+            setStatus('AUTH_FAILURE', 'initialize_error');
+            addLog('error', 'initialize_giveup', 'Menyerah setelah beberapa percobaan. Coba Restart dari admin.');
+            return;
+        }
+
+        try { await client.destroy(); } catch (_) { /* sudah mati */ }
+        await new Promise((r) => setTimeout(r, 10000 * attempt));
+        if (token !== startToken) return;
+        setStatus('INITIALIZING', 'initialize_retry');
+        startClient(attempt + 1, token);
+    });
+};
+
 // Matikan browser lama lalu mulai ulang client supaya QR baru muncul.
 const reinitialize = async () => {
+    startToken++; // batalkan percobaan ulang yang masih menunggu
     try { await client.destroy(); } catch (_) { /* sudah mati */ }
     state.qr = null;
     setStatus('INITIALIZING', 'reinitialize');
     addLog('info', 'reinitialize', 'Client dimulai ulang');
-    clearChromiumLocks();
-    // Tidak di-await: initialize baru selesai setelah QR di-scan / sesi pulih.
-    client.initialize().catch((err) => {
-        state.lastError = err.message;
-        setStatus('AUTH_FAILURE', 'initialize_error');
-        addLog('error', 'initialize_error', `Gagal initialize: ${err.message}`);
-        console.error('Failed to initialize WhatsApp client:', err);
-    });
+    startClient();
 };
 
 const guard = async (fn) => {
@@ -168,4 +192,4 @@ const logoutAndReset = () => guard(async () => {
 // Mulai ulang tanpa logout: sesi tersimpan dipakai lagi. Berguna jika client macet.
 const restart = () => guard(reinitialize);
 
-module.exports = { addLog, getLogs, getSnapshot, getQr, logoutAndReset, restart };
+module.exports = { startClient, addLog, getLogs, getSnapshot, getQr, logoutAndReset, restart };

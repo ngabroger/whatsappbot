@@ -1,5 +1,5 @@
-const { client, clearChromiumLocks } = require('./client');
-require('./services/sessionManager');
+const { client } = require('./client');
+const sessionManager = require('./services/sessionManager');
 const { MessageMedia } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const fs = require('fs');
@@ -164,10 +164,7 @@ console.log(`📦 Environment: ${process.env.NODE_ENV}`);
 console.log(`📌 Bot Name: ${process.env.BOT_NAME}`);
 console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
-clearChromiumLocks();
-client.initialize().catch(err => {
-    console.error('❌ Failed to initialize WhatsApp client:', err);
-});
+sessionManager.startClient();
 
 // Graceful shutdown
 process.on('SIGINT', async () => {
